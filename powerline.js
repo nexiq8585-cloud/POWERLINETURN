@@ -331,6 +331,7 @@
         Yb = 0,
         Zb = 40,
         Ja = false,
+        wallHungerActive = false,
         D,
         R = 1,
         S = s.localStorage.muteVol;
@@ -785,19 +786,56 @@
                             console.log("Snakes: " + g + ", Sum: " + f);
                             console.log("Arena Size: " + da / 10);
                         }
-                    snake
-                        ? ((e = snake.x),
-                          (f = snake.y),
-                          (g = db),
-		  console.log(d.keyCode);
-                          38 == d.keyCode || 87 == d.keyCode
-                              ? 0 != a.direction && ((a.direction = 1), a.turn(a.direction, e, f, g, 0))
-                              : 37 == d.keyCode || 65 == d.keyCode
-                              ? 0 != a.direction && ((a.direction = 2), a.turn(a.direction, e, f, g, 0))
-                              : 40 == d.keyCode || 83 == d.keyCode
-                              ? 0 != a.direction && ((a.direction = 3), a.turn(a.direction, e, f, g, 0))
-                              : (39 != d.keyCode && 68 != d.keyCode) || 4 == a.direction || 2 == a.direction || 0 == a.direction || ((a.direction = 4), a.turn(a.direction, e, f, g, 0)))
-                        : Ga && ((e = 0.01), d.shiftKey && (e = 0.1), 38 == d.keyCode ? (z.zoom += e) : 40 == d.keyCode && (z.zoom -= e), console.log(z.zoom), console.log(da / 10));
+                    if (snake) {
+                        e = snake.x;
+                        f = snake.y;
+                        g = db;
+                        console.log(d.keyCode);
+                        if (wallHungerActive) {
+                            var whEdge = 0.0001;
+                            var whHalfW = da / 2;
+                            var whHalfH = ca / 2;
+                            if (38 == d.keyCode || 87 == d.keyCode) {
+                                snake.y = snake.origY = snake.dstY = snake.prevY = la - whHalfH + whEdge;
+                                snake.origX = snake.dstX = snake.prevX = snake.x;
+                                a.direction = 1;
+                                snake.waitingPoints = [];
+                                n.sendTurnPoint(1, snake.x / 10);
+                            } else if (40 == d.keyCode || 83 == d.keyCode) {
+                                snake.y = snake.origY = snake.dstY = snake.prevY = la + whHalfH - whEdge;
+                                snake.origX = snake.dstX = snake.prevX = snake.x;
+                                a.direction = 3;
+                                snake.waitingPoints = [];
+                                n.sendTurnPoint(3, snake.x / 10);
+                            } else if (37 == d.keyCode || 65 == d.keyCode) {
+                                snake.x = snake.origX = snake.dstX = snake.prevX = W - whHalfW + whEdge;
+                                snake.origY = snake.dstY = snake.prevY = snake.y;
+                                a.direction = 2;
+                                snake.waitingPoints = [];
+                                n.sendTurnPoint(2, -snake.y / 10);
+                            } else if (39 == d.keyCode || 68 == d.keyCode) {
+                                snake.x = snake.origX = snake.dstX = snake.prevX = W + whHalfW - whEdge;
+                                snake.origY = snake.dstY = snake.prevY = snake.y;
+                                a.direction = 4;
+                                snake.waitingPoints = [];
+                                n.sendTurnPoint(4, -snake.y / 10);
+                            }
+                        } else {
+                            38 == d.keyCode || 87 == d.keyCode
+                                ? 0 != a.direction && ((a.direction = 1), a.turn(a.direction, e, f, g, 0))
+                                : 37 == d.keyCode || 65 == d.keyCode
+                                ? 0 != a.direction && ((a.direction = 2), a.turn(a.direction, e, f, g, 0))
+                                : 40 == d.keyCode || 83 == d.keyCode
+                                ? 0 != a.direction && ((a.direction = 3), a.turn(a.direction, e, f, g, 0))
+                                : (39 != d.keyCode && 68 != d.keyCode) || 4 == a.direction || 2 == a.direction || 0 == a.direction || ((a.direction = 4), a.turn(a.direction, e, f, g, 0));
+                        }
+                    } else if (Ga) {
+                        e = 0.01;
+                        d.shiftKey && (e = 0.1);
+                        38 == d.keyCode ? (z.zoom += e) : 40 == d.keyCode && (z.zoom -= e);
+                        console.log(z.zoom);
+                        console.log(da / 10);
+                    }
                     70 == d.keyCode
                         ? (x.fullscreenElement || x.mozFullScreenElement || x.webkitFullscreenElement || x.msFullscreenElement
                               ? x.exitFullscreen
@@ -818,6 +856,7 @@
                         : 77 == d.keyCode
                         ? toggleSound()
                         : 90 == d.keyCode && debug && isInGame && (xb = !xb);
+                    72 == d.keyCode && !OverlayVisible && (wallHungerActive = !wallHungerActive, console.log("WallHunger: " + (wallHungerActive ? "ON" : "OFF")));
                     2 < c && ((ia = 1), (s.localStorage.arrows = ia));
                 }
             };
